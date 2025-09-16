@@ -81,11 +81,12 @@
   (let [doc-atom st/!doc
         {:keys [blocks]} @doc-atom]
     [:div {:style {:maxWidth 840 :margin "0 auto" :padding "24px 16px" :lineHeight 1.6}}
-     [:header [:h1 "Chalkpad"]
+     [:header
+      [:h1 "Chalkpad"]
       [:p {:style {:color "#64748b"}} "交互式内容创作 —— 文本、代码与组件的结合。"]
       [:div {:style {:display "flex" :gap 8}}
        [:button {:on-click #(st/add-block! :markdown)} "新增 Markdown"]
        [:button {:on-click #(st/add-block! :code)} "新增 代码"]]]
      (doall (for [b blocks]
-              ^{:key (:id b)} [block b]))])
+              ^{:key (:id b)} [block b]))]))
 )
