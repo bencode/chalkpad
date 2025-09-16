@@ -10,18 +10,17 @@
     (catch :default _ "")))
 
 (defn markdown-block [{:keys [id content editing?]}]
-  (let [[text set-text] (r/use-state content)]
-    (r/use-effect
-     (fn [] (set-text content) js/undefined)
-     #js[content])
+  (r/with-let [!text (r/atom content)]
+    (when editing?
+      (reset! !text content))
     [:div {:style {:padding "8px 12px"}}
      (if editing?
        [:div {:style {:display "grid" :gap 8}}
-        [cm/view {:value text
+        [cm/view {:value @!text
                   :lang :markdown
-                  :on-change #(set-text %)}]
+                  :on-change #(reset! !text %)}]
         [:div {:style {:display "flex" :gap 8}}
-         [:button {:on-click #(do (st/update-block! id :content text)
+         [:button {:on-click #(do (st/update-block! id :content @!text)
                                   (st/update-block! id :editing? false))} "保存"]
          [:button {:on-click #(st/update-block! id :editing? false)} "取消"]]]
        [:div {:on-double-click #(st/update-block! id :editing? true)
@@ -35,32 +34,33 @@
     (name l)))
 
 (defn code-block [{:keys [id content lang editing?]}]
-  (let [[text set-text] (r/use-state content)
-        [sl set-sl]    (r/use-state (name (or lang :javascript)))
-        parsed-lang    (keyword sl)]
-    (r/use-effect (fn [] (set-text content) js/undefined) #js[content])
-    (r/use-effect (fn [] (set-sl (name (or lang :javascript))) js/undefined) #js[lang])
-    [:div {:style {:padding "8px 12px"}}
-     (if editing?
-       [:div {:style {:display "grid" :gap 8}}
-        [:div {:style {:display "flex" :gap 8 :alignItems "center"}}
-         [:label {:style {:fontSize 12 :color "#555"}} "语言"]
-         [:select {:value sl :on-change #(set-sl (.. % -target -value))}
-          [:option {:value "javascript"} "JavaScript"]
-          [:option {:value "clojurescript"} "ClojureScript"]]
-         [:span {:style {:fontSize 12 :color "#999"}} (str "(" (lang->label parsed-lang) ")")]]
-        [cm/view {:value text :lang parsed-lang :on-change #(set-text %)}]
-        [:div {:style {:display "flex" :gap 8}}
-         [:button {:on-click #(do (st/update-block! id :content text)
-                                  (st/update-block! id :lang parsed-lang)
-                                  (st/update-block! id :editing? false))} "保存"]
-         [:button {:on-click #(st/update-block! id :editing? false)} "取消"]]]
-       [:div
-        [:div {:style {:display "flex" :gap 8 :alignItems "center" :marginBottom 6}}
-         [:span {:style {:fontSize 12 :background "#eef2ff" :color "#3730a3" :padding "2px 6px" :borderRadius 4}} (lang->label parsed-lang)]
-         [:button {:on-click #(st/update-block! id :editing? true)} "编辑"]]
-        [:pre {:style {:background "#0b1021" :color "#e2e8f0" :padding 12 :borderRadius 6 :overflow "auto"}}
-         [:code content]]])]))
+  (r/with-let [!text (r/atom content)
+               !sl   (r/atom (name (or lang :javascript)))]
+    (let [parsed-lang (keyword @!sl)]
+      (when editing?
+        (reset! !text content)
+        (reset! !sl (name (or lang :javascript))))
+      [:div {:style {:padding "8px 12px"}}
+       (if editing?
+         [:div {:style {:display "grid" :gap 8}}
+          [:div {:style {:display "flex" :gap 8 :alignItems "center"}}
+           [:label {:style {:fontSize 12 :color "#555"}} "语言"]
+           [:select {:value @!sl :on-change #(reset! !sl (.. % -target -value))}
+            [:option {:value "javascript"} "JavaScript"]
+            [:option {:value "clojurescript"} "ClojureScript"]]
+           [:span {:style {:fontSize 12 :color "#999"}} (str "(" (lang->label parsed-lang) ")")]]
+          [cm/view {:value @!text :lang parsed-lang :on-change #(reset! !text %)}]
+          [:div {:style {:display "flex" :gap 8}}
+           [:button {:on-click #(do (st/update-block! id :content @!text)
+                                    (st/update-block! id :lang parsed-lang)
+                                    (st/update-block! id :editing? false))} "保存"]
+           [:button {:on-click #(st/update-block! id :editing? false)} "取消"]]]
+         [:div
+          [:div {:style {:display "flex" :gap 8 :alignItems "center" :marginBottom 6}}
+           [:span {:style {:fontSize 12 :background "#eef2ff" :color "#3730a3" :padding "2px 6px" :borderRadius 4}} (lang->label parsed-lang)]
+           [:button {:on-click #(st/update-block! id :editing? true)} "编辑"]]
+          [:pre {:style {:background "#0b1021" :color "#e2e8f0" :padding 12 :borderRadius 6 :overflow "auto"}}
+           [:code content]]])]))
 
 (defn block [b]
   [:div {:style {:border "1px solid #e5e7eb" :borderRadius 8 :margin "12px 0" :background "#fff"}}
@@ -75,7 +75,7 @@
    (case (:type b)
      :markdown [markdown-block b]
      :code [code-block b]
-     [:div {:style {:padding 12 :color "#64748b"}} "未知类型"])] )
+     [:div {:style {:padding 12 :color "#64748b"}} "未知类型"])])
 
 (defn editor-root []
   (let [doc-atom st/!doc
@@ -87,4 +87,4 @@
        [:button {:on-click #(st/add-block! :markdown)} "新增 Markdown"]
        [:button {:on-click #(st/add-block! :code)} "新增 代码"]]]
      (doall (for [b blocks]
-              ^{:key (:id b)} [block b]))]))
+              ^{:key (:id b)} [block b]))])
