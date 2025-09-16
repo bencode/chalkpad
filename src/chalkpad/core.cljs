@@ -5,7 +5,7 @@
 
 (defn app []
   [:main {:style {:background "#f8fafc" :min-height "100vh"}}
-   [ui/editor-root]])
+   (ui/editor-root)])
 
 (defonce !root (atom nil))
 

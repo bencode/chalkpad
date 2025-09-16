@@ -16,9 +16,9 @@
     [:div {:style {:padding "8px 12px"}}
      (if editing?
        [:div {:style {:display "grid" :gap 8}}
-        [cm/view {:value @!text
+        (cm/view {:value @!text
                   :lang :markdown
-                  :on-change #(reset! !text %)}]
+                  :on-change #(reset! !text %)})
         [:div {:style {:display "flex" :gap 8}}
          [:button {:on-click #(do (st/update-block! id :content @!text)
                                   (st/update-block! id :editing? false))} "保存"]
@@ -49,7 +49,7 @@
             [:option {:value "javascript"} "JavaScript"]
             [:option {:value "clojurescript"} "ClojureScript"]]
            [:span {:style {:fontSize 12 :color "#999"}} (str "(" (lang->label parsed-lang) ")")]]
-          [cm/view {:value @!text :lang parsed-lang :on-change #(reset! !text %)}]
+          (cm/view {:value @!text :lang parsed-lang :on-change #(reset! !text %)})
           [:div {:style {:display "flex" :gap 8}}
            [:button {:on-click #(do (st/update-block! id :content @!text)
                                     (st/update-block! id :lang parsed-lang)
@@ -73,8 +73,8 @@
       [:button {:on-click #(st/update-block! (:id b) :type :markdown)} "转为Markdown"])
     [:button {:on-click #(st/remove-block! (:id b)) :style {:color "#b91c1c"}} "删除"]]
    (case (:type b)
-     :markdown [markdown-block b]
-     :code [code-block b]
+     :markdown (markdown-block b)
+     :code (code-block b)
      [:div {:style {:padding 12 :color "#64748b"}} "未知类型"])])
 
 (defn editor-root []
@@ -88,5 +88,5 @@
        [:button {:on-click #(st/add-block! :markdown)} "新增 Markdown"]
        [:button {:on-click #(st/add-block! :code)} "新增 代码"]]]
      (doall (for [b blocks]
-              ^{:key (:id b)} [block b]))]))
+              ^{:key (:id b)} (block b)))]))
 )
