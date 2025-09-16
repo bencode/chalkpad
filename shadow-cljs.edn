@@ -1,5 +1,5 @@
 {:source-paths ["src"]
- :dependencies []
+ :dependencies [[reagent "2.0.0-alpha2"]]
  :dev-http {3000 "public"}
  :builds
  {:app
