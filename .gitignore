@@ -5,4 +5,5 @@ target/
 public/js/
 dist/
 out/
-
+.clj-kondo/
+.lsp/
