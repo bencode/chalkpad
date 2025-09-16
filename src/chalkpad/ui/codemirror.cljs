@@ -56,6 +56,6 @@
                                         :insert next}}))))
     [:div {:ref #(reset! !container %)
            :style {:border "1px solid #e5e7eb" :borderRadius 6}}]
-    (r/finally
+    (finally
       (when-let [v @!view]
         (.destroy v)))) )
