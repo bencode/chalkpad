@@ -58,4 +58,4 @@
            :style {:border "1px solid #e5e7eb" :borderRadius 6}}]
     (finally
       (when-let [v @!view]
-        (.destroy v)))) )
+        (.destroy v)))))
