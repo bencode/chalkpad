@@ -1,10 +1,11 @@
 (ns chalkpad.core
   (:require [reagent.core :as r]
             [reagent.dom.client :as rdomc]
-            [chalkpad.ui.blocks :as ui]))
+            [chalkpad.ui.blocks :as ui]
+            [chalkpad.styles :as styles]))
 
 (defn app []
-  [:main {:style {:background "#f8fafc" :min-height "100vh"}}
+  [:main.main
    [ui/editor-root]])
 
 (defonce !root (atom nil))
@@ -20,4 +21,5 @@
   (mount!))
 
 (defn init []
+  (styles/inject-styles!)
   (mount!))
