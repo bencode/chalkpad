@@ -10,10 +10,8 @@
     (catch :default _ "")))
 
 (defn markdown-block [{:keys [id content editing?]}]
-  (let [!text (r/useState content)
-        text (aget !text 0)
-        set-text (aget !text 1)]
-    (r/useEffect
+  (let [[text set-text] (r/use-state content)]
+    (r/use-effect
      (fn [] (set-text content) js/undefined)
      #js[content])
     [:div {:style {:padding "8px 12px"}}
@@ -37,15 +35,11 @@
     (name l)))
 
 (defn code-block [{:keys [id content lang editing?]}]
-  (let [!text (r/useState content)
-        text (aget !text 0)
-        set-text (aget !text 1)
-        !lang (r/useState (name (or lang :javascript)))
-        sl (aget !lang 0)
-        set-sl (aget !lang 1)
-        parsed-lang (keyword sl)]
-    (r/useEffect (fn [] (set-text content) js/undefined) #js[content])
-    (r/useEffect (fn [] (set-sl (name (or lang :javascript))) js/undefined) #js[lang])
+  (let [[text set-text] (r/use-state content)
+        [sl set-sl]    (r/use-state (name (or lang :javascript)))
+        parsed-lang    (keyword sl)]
+    (r/use-effect (fn [] (set-text content) js/undefined) #js[content])
+    (r/use-effect (fn [] (set-sl (name (or lang :javascript))) js/undefined) #js[lang])
     [:div {:style {:padding "8px 12px"}}
      (if editing?
        [:div {:style {:display "grid" :gap 8}}
@@ -94,4 +88,3 @@
        [:button {:on-click #(st/add-block! :code)} "新增 代码"]]]
      (doall (for [b blocks]
               ^{:key (:id b)} [block b]))]))
-
