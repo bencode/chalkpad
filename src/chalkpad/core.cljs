@@ -1,6 +1,6 @@
 (ns chalkpad.core
   (:require [reagent.core :as r]
-            [reagent.dom :as rdom]))
+            [reagent.dom.client :as rdomc]))
 
 (defonce !state (r/atom {:count 0}))
 
@@ -18,9 +18,13 @@
       [:button {:on-click #(swap! !state update :count dec)} "-1"]
       [:button {:on-click #(reset! !state {:count 0})} "Reset"]]]))
 
+(defonce !root (atom nil))
+
 (defn mount! []
   (when-let [el (.getElementById js/document "app")]
-    (rdom/render [app] el)))
+    (when-not @!root
+      (reset! !root (rdomc/create-root el)))
+    (rdomc/render @!root [app])))
 
 ;; Called after code reloads in watch mode
 (defn ^:dev/after-load reload []
