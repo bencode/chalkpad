@@ -1,5 +1,6 @@
 (ns chalkpad.ui.codemirror
   (:require [reagent.core :as r]
+            [goog.object :as gobj]
             ["@codemirror/state" :refer [EditorState]]
             ["@codemirror/view" :refer [EditorView keymap highlightActiveLine drawSelection lineNumbers]]
             ["@codemirror/language" :refer [indentOnInput syntaxHighlighting defaultHighlightStyle]]
@@ -23,8 +24,8 @@
                mount!     (fn []
                             (when-let [el @!container]
                               (let [update-ext (.of (.-updateListener EditorView)
-                                                    (fn [u]
-                                                      (when (and (.-docChanged u) on-change)
+                                                    (fn [^js u]
+                                                      (when (and (true? (gobj/get u "docChanged")) on-change)
                                                         (on-change (.. u -state -doc (toString))))))
                                     editable-ext (.of (.-editable EditorView) (boolean editable?))
                                     exts (clj->js [lineNumbers
